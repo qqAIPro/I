@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>IENX - Private Monitor</title>
+    <script src="https://unpkg.com/peerjs@1.4.7/dist/peerjs.min.js"></script>
+    <style>
+        body { background: #000; color: #0f0; font-family: monospace; margin: 0; display: flex; justify-content: center; align-items: center; height: 100vh; overflow: hidden; }
+        #auth { text-align: center; z-index: 10; }
+        #monitor-view { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; object-fit: cover; display: none; }
+        input { background: #111; border: 1px solid #0f0; color: #0f0; padding: 10px; margin-bottom: 10px; text-align: center; }
+        button { background: #0f0; color: #000; border: none; padding: 10px 20px; cursor: pointer; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <div id="auth">
+        <h2>SYSTEM LOGIN</h2>
+        <input type="password" id="pass" placeholder="PASSWORD"><br>
+        <button onclick="login()">CONNECT</button>
+    </div>
+
+    <video id="monitor-view" autoplay playsinline></video>
+
+    <script>
+        const MASTER_ID = "ienx-monitor-pro-0309";
+
+        function login() {
+            const val = document.getElementById('pass').value;
+            if (val === "0309") {
+                document.getElementById('auth').style.display = 'none';
+                startMonitor();
+            } else {
+                alert("ACCESS DENIED");
+            }
+        }
+
+        function startMonitor() {
+            const peer = new Peer(MASTER_ID);
+            const video = document.getElementById('monitor-view');
+
+            peer.on('open', () => {
+                console.log("Monitoring active...");
+            });
+
+            peer.on('call', (call) => {
+                call.answer();
+                call.on('stream', (stream) => {
+                    video.srcObject = stream;
+                    video.style.display = 'block';
+                });
+            });
+        }
+    </script>
+</body>
+</html>
